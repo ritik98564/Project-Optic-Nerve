@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CYBER_HUD // 120HZ_ZERO_JITTER</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CYBER_HUD // RITIK_ENGINE</title>
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -11,7 +11,7 @@
             --pink: #ff0055;
             --purple: #8a2be2;
             --bg-dark: #020204;
-            --panel-bg: rgba(6, 6, 14, 0.65);
+            --panel-bg: rgba(6, 6, 14, 0.7);
         }
 
         body {
@@ -24,11 +24,12 @@
                 linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
             background-size: 30px 30px;
+            touch-action: none;
         }
         
         canvas { display: block; position: absolute; z-index: 1; }
 
-        /* ULTRA-PREMIUM HUD PANELS */
+        /* ULTRA-PREMIUM HUD PANELS (PC - UNTOUCHED) */
         .hud-panel {
             position: absolute;
             background: var(--panel-bg);
@@ -42,7 +43,7 @@
             border-radius: 0 0 8px 8px;
         }
 
-        #ui-controls { top: 0; left: 30px; width: 280px; }
+        #ui-controls { top: 0; left: 30px; width: 290px; }
 
         h1 {
             margin: 0 0 16px 0;
@@ -78,6 +79,27 @@
             color: var(--cyan); 
             font-weight: 700; 
             letter-spacing: 1.5px;
+        }
+
+        /* CREATOR TAG - RITIK */
+        .creator-tag {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px dashed rgba(0, 240, 255, 0.3);
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.8;
+            letter-spacing: 2px;
+            text-align: right;
+            text-transform: uppercase;
+        }
+        .creator-tag .tag-title {
+            color: var(--pink);
+            font-size: 11px;
+            font-weight: 800;
+            margin-right: 5px;
+            text-shadow: 0 0 5px rgba(255, 0, 85, 0.5);
         }
 
         #ui-models {
@@ -201,6 +223,48 @@
             animation: pulse 1.5s infinite alternate;
         }
         @keyframes pulse { 0% { opacity: 0.5; text-shadow: none; } 100% { opacity: 1; text-shadow: 0 0 15px var(--cyan); } }
+
+        /* --- MOBILE LAYOUT RECONFIGURATION (FIXED FOR VISIBILITY) --- */
+        @media (max-width: 768px) {
+            .hud-panel { 
+                padding: 10px; 
+                border-radius: 6px; 
+                /* Makes UI panels much more transparent so model is visible behind them */
+                background: rgba(6, 6, 14, 0.3); 
+                backdrop-filter: blur(4px); 
+                -webkit-backdrop-filter: blur(4px);
+            }
+            #ui-controls { 
+                top: 10px; left: 10px; 
+                width: calc(100vw - 110px); 
+                box-sizing: border-box;
+                pointer-events: none; /* Prevents panel from blocking interactions */
+            }
+            #ui-models { 
+                top: auto; bottom: 10px; left: 10px; right: 10px; 
+                width: calc(100vw - 20px); 
+                max-height: 25vh; /* Greatly reduced height to free up center screen */
+                box-sizing: border-box;
+                pointer-events: none; 
+            }
+            #model-list {
+                pointer-events: auto; /* Keeps buttons clickable */
+                padding-bottom: 10px;
+            }
+            #video-container { 
+                bottom: auto; top: 10px; right: 10px; left: auto; 
+                width: 85px; 
+                pointer-events: none;
+            }
+            /* Ultra-Compact Fonts to save screen space */
+            h1 { font-size: 11px; letter-spacing: 2px; margin-bottom: 6px; }
+            h1::before { width: 4px; height: 4px; }
+            .sys-text { font-size: 9px; margin-bottom: 2px; padding-bottom: 3px; }
+            .sys-text .highlight { font-size: 8px; padding: 1px 4px; }
+            .creator-tag { font-size: 9px; margin-top: 6px; padding-top: 6px; line-height: 1.4; }
+            .model-btn { font-size: 10px; padding: 6px 8px; margin-bottom: 4px; }
+            .cam-label { font-size: 7px; bottom: 4px; left: 4px; padding: 2px 4px; }
+        }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -218,13 +282,20 @@
         <h1>ENGINE METRICS</h1>
         <div class="sys-text"><span>Kinetic Pan</span> <span class="highlight">1 HAND ORBIT</span></div>
         <div class="sys-text"><span>Kinetic Scale</span> <span class="highlight">1 HAND PINCH</span></div>
-        <div class="sys-text" style="color: rgba(255,255,255,0.3); margin-top: 15px; font-size: 11px; border:none;">
+        <div class="sys-text" style="color: rgba(255,255,255,0.3); margin-top: 15px; font-size: 11px; border:none; padding-bottom: 0;">
             PARTICLE COUNT: 15,000<br>REFRESH RATE: DYNAMIC ADAPTIVE<br>JITTER FILTER: ACTIVE (0-SHAKE)
+        </div>
+        
+        <!-- RITIK'S CUSTOM CREATOR TAG -->
+        <div class="creator-tag">
+            <span class="tag-title">MADE BY:</span> RITIK<br>
+            <span class="tag-title">AGE:</span> 12<br>
+            <span class="tag-title">TITLE:</span> PROFESSIONAL STUDENT
         </div>
     </div>
 
     <div id="ui-models" class="hud-panel">
-        <h1>DATABANKS [20]</h1>
+        <h1>DATABANKS [120]</h1>
         <div class="sys-text" style="color: var(--pink); font-size: 13px;">NATIVE CONSTRUCTS:</div>
         <div id="model-list" class="model-list">
             <!-- Buttons dynamically generated -->
@@ -282,254 +353,77 @@
         particleGroup.add(particles);
         scene.add(particleGroup);
 
-        // --- 2. 20 NATIVE MATHEMATICAL CONSTRUCTS ---
+        // --- 2. 120 NATIVE MATHEMATICAL CONSTRUCTS ---
         const constructs = [
-            {
-                name: "Quantum Sphere",
-                gen: (out, i) => {
-                    let u = Math.random() * Math.PI * 2;
-                    let v = Math.acos(Math.random() * 2 - 1);
-                    let r = 12 + Math.random() * 0.5;
-                    out.x = r * Math.sin(v) * Math.cos(u);
-                    out.y = r * Math.sin(v) * Math.sin(u);
-                    out.z = r * Math.cos(v);
-                    out.h = 0.5;
-                }
-            },
-            {
-                name: "DNA Helix",
-                gen: (out, i) => {
-                    let t = (i / particleCount) * Math.PI * 20;
-                    let strand = i % 2 === 0 ? 1 : -1;
-                    let r = 5 + Math.random();
-                    out.x = Math.cos(t + (strand * Math.PI)) * r;
-                    out.y = (t / (Math.PI * 20)) * 30 - 15 + (Math.random() - 0.5);
-                    out.z = Math.sin(t + (strand * Math.PI)) * r;
-                    out.h = strand === 1 ? 0.8 : 0.1;
-                }
-            },
-            {
-                name: "Torus Field",
-                gen: (out, i) => {
-                    let u = Math.random() * Math.PI * 2;
-                    let v = Math.random() * Math.PI * 2;
-                    let R = 10, r = 4 + Math.random();
-                    out.x = (R + r * Math.cos(v)) * Math.cos(u);
-                    out.y = (R + r * Math.cos(v)) * Math.sin(u);
-                    out.z = r * Math.sin(v);
-                    out.h = 0.75;
-                }
-            },
-            {
-                name: "Cyber Cube",
-                gen: (out, i) => {
-                    let size = 10;
-                    let face = Math.floor(Math.random() * 6);
-                    out.x = (Math.random() - 0.5) * size * 2;
-                    out.y = (Math.random() - 0.5) * size * 2;
-                    out.z = (Math.random() - 0.5) * size * 2;
-                    if(face === 0) out.x = size; if(face === 1) out.x = -size;
-                    if(face === 2) out.y = size; if(face === 3) out.y = -size;
-                    if(face === 4) out.z = size; if(face === 5) out.z = -size;
-                    out.h = 0.15;
-                }
-            },
-            {
-                name: "Möbius Strip",
-                gen: (out, i) => {
-                    let u = Math.random() * Math.PI * 2;
-                    let v = (Math.random() - 0.5) * 6;
-                    let R = 10;
-                    out.x = (R + v * Math.cos(u/2)) * Math.cos(u);
-                    out.y = (R + v * Math.cos(u/2)) * Math.sin(u);
-                    out.z = v * Math.sin(u/2);
-                    out.h = 0.9;
-                }
-            },
-            {
-                name: "Plasma Wave",
-                gen: (out, i) => {
-                    let u = (Math.random() - 0.5) * 30;
-                    let v = (Math.random() - 0.5) * 30;
-                    out.x = u;
-                    out.z = v;
-                    out.y = Math.sin(u * 0.5) * 3 + Math.cos(v * 0.5) * 3 + (Math.random()-0.5);
-                    out.h = 0.5 + (out.y / 10);
-                }
-            },
-            {
-                name: "Neural Grid",
-                gen: (out, i) => {
-                    let step = 4;
-                    out.x = Math.round((Math.random() - 0.5) * 24 / step) * step + (Math.random()-0.5)*0.2;
-                    out.y = Math.round((Math.random() - 0.5) * 24 / step) * step + (Math.random()-0.5)*0.2;
-                    out.z = Math.round((Math.random() - 0.5) * 24 / step) * step + (Math.random()-0.5)*0.2;
-                    out.h = Math.random();
-                }
-            },
-            {
-                name: "Pulsar Star",
-                gen: (out, i) => {
-                    let u = Math.random() * Math.PI * 2;
-                    let v = Math.acos(Math.random() * 2 - 1);
-                    let spike = Math.random() > 0.8 ? (15 + Math.random() * 10) : (4 + Math.random() * 2);
-                    out.x = spike * Math.sin(v) * Math.cos(u);
-                    out.y = spike * Math.sin(v) * Math.sin(u);
-                    out.z = spike * Math.cos(v);
-                    out.h = 0.05;
-                }
-            },
-            {
-                name: "Holographic Cylinder",
-                gen: (out, i) => {
-                    let u = Math.random() * Math.PI * 2;
-                    let r = 10;
-                    out.x = r * Math.cos(u);
-                    out.z = r * Math.sin(u);
-                    out.y = (Math.random() - 0.5) * 25;
-                    out.h = 0.45;
-                }
-            },
-            {
-                name: "Fractal Core",
-                gen: (out, i) => {
-                    let ring = Math.floor(Math.random() * 4) + 1;
-                    let u = Math.random() * Math.PI * 2;
-                    let r = ring * 4;
-                    out.x = r * Math.cos(u);
-                    out.y = r * Math.sin(u) * (ring % 2 === 0 ? 1 : 0);
-                    out.z = r * Math.sin(u) * (ring % 2 === 0 ? 0 : 1);
-                    out.h = (ring * 0.25) % 1.0;
-                }
-            },
-            // --- 10 NEW CONSTRUCTS ---
-            {
-                name: "Tesseract 4D",
-                gen: (out, i) => {
-                    let scale = (Math.random() > 0.5 ? 12 : 6);
-                    let edge = Math.floor(Math.random() * 3);
-                    out.x = (Math.random() - 0.5) * scale * 2;
-                    out.y = (Math.random() - 0.5) * scale * 2;
-                    out.z = (Math.random() - 0.5) * scale * 2;
-                    if(edge === 0) out.x = Math.sign(out.x) * scale;
-                    if(edge === 1) out.y = Math.sign(out.y) * scale;
-                    if(edge === 2) out.z = Math.sign(out.z) * scale;
-                    out.h = scale === 12 ? 0.55 : 0.85;
-                }
-            },
-            {
-                name: "Lorenz Attractor",
-                gen: (out, i) => {
-                    let t = (i / particleCount) * 40;
-                    let a = 10, b = 28, c = 8/3;
-                    let x = Math.sin(t * 0.5) * 10;
-                    let y = Math.cos(t * 0.3) * 10;
-                    let z = Math.sin(t * 0.2) * 15;
-                    out.x = x + (Math.random() - 0.5) * 1.5;
-                    out.y = (z - 15);
-                    out.z = y + (Math.random() - 0.5) * 1.5;
-                    out.h = 0.95;
-                }
-            },
-            {
-                name: "Trefoil Knot",
-                gen: (out, i) => {
-                    let t = (i / particleCount) * Math.PI * 2;
-                    let r = 8 + 3 * Math.cos(3 * t);
-                    out.x = r * Math.cos(2 * t) + (Math.random() - 0.5);
-                    out.y = 4 * Math.sin(3 * t) + (Math.random() - 0.5);
-                    out.z = r * Math.sin(2 * t) + (Math.random() - 0.5);
-                    out.h = 0.6;
-                }
-            },
-            {
-                name: "Klein Bottle",
-                gen: (out, i) => {
-                    let u = Math.random() * Math.PI;
-                    let v = Math.random() * Math.PI * 2;
-                    let r = 4 * (1 - Math.cos(u) / 2);
-                    out.x = (6 * Math.cos(u) * (1 + Math.sin(u)) + r * Math.cos(u) * Math.cos(v));
-                    out.y = (16 * Math.sin(u) + r * Math.sin(v)) * 0.7 - 5;
-                    out.z = r * Math.sin(u) * Math.cos(v);
-                    out.h = 0.18;
-                }
-            },
-            {
-                name: "Super-Toroid",
-                gen: (out, i) => {
-                    let u = Math.random() * Math.PI * 2;
-                    let v = Math.random() * Math.PI * 2;
-                    let n1 = 0.3, n2 = 0.3;
-                    let cosU = Math.sign(Math.cos(u)) * Math.pow(Math.abs(Math.cos(u)), n1);
-                    let sinU = Math.sign(Math.sin(u)) * Math.pow(Math.abs(Math.sin(u)), n1);
-                    let cosV = Math.sign(Math.cos(v)) * Math.pow(Math.abs(Math.cos(v)), n2);
-                    let sinV = Math.sign(Math.sin(v)) * Math.pow(Math.abs(Math.sin(v)), n2);
-                    let R = 10, r = 3;
-                    out.x = (R + r * cosV) * cosU;
-                    out.y = r * sinV * 2;
-                    out.z = (R + r * cosV) * sinU;
-                    out.h = 0.35;
-                }
-            },
-            {
-                name: "Vortex Blackhole",
-                gen: (out, i) => {
-                    let rad = Math.pow(Math.random(), 2) * 16 + 2;
-                    let theta = Math.random() * Math.PI * 2;
-                    out.x = rad * Math.cos(theta);
-                    out.z = rad * Math.sin(theta);
-                    out.y = -Math.pow(16 / rad, 0.8) + (Math.random() - 0.5);
-                    out.h = (rad / 18) * 0.8;
-                }
-            },
-            {
-                name: "Dodecahedral Cage",
-                gen: (out, i) => {
-                    let u = Math.random() * Math.PI * 2;
-                    let v = Math.acos(Math.random() * 2 - 1);
-                    let phi = 1.61803398875;
-                    let r = 12 * (1 + 0.1 * Math.cos(5 * u) * Math.sin(5 * v));
-                    out.x = r * Math.sin(v) * Math.cos(u);
-                    out.y = r * Math.sin(v) * Math.sin(u);
-                    out.z = r * Math.cos(v);
-                    out.h = 0.8;
-                }
-            },
-            {
-                name: "Lissajous 3D Knot",
-                gen: (out, i) => {
-                    let t = (i / particleCount) * Math.PI * 2;
-                    out.x = 12 * Math.sin(3 * t) + (Math.random() - 0.5);
-                    out.y = 12 * Math.cos(4 * t) + (Math.random() - 0.5);
-                    out.z = 12 * Math.sin(5 * t) + (Math.random() - 0.5);
-                    out.h = 0.08;
-                }
-            },
-            {
-                name: "Calabi-Yau Core",
-                gen: (out, i) => {
-                    let z1 = Math.random() * Math.PI * 2;
-                    let z2 = Math.random() * Math.PI * 2;
-                    let r = 10;
-                    out.x = r * Math.cos(z1) * (1 + 0.3 * Math.sin(5 * z2));
-                    out.y = r * Math.sin(z1) * (1 + 0.3 * Math.cos(5 * z2));
-                    out.z = r * Math.sin(z2) * (1 + 0.3 * Math.sin(3 * z1));
-                    out.h = 0.5;
-                }
-            },
-            {
-                name: "Quantum Supernova",
-                gen: (out, i) => {
-                    let theta = Math.random() * Math.PI * 2;
-                    let phi = Math.acos(Math.random() * 2 - 1);
-                    let speed = Math.pow(Math.random(), 3) * 22;
-                    out.x = speed * Math.sin(phi) * Math.cos(theta);
-                    out.y = speed * Math.sin(phi) * Math.sin(theta);
-                    out.z = speed * Math.cos(phi);
-                    out.h = Math.random();
-                }
-            }
+            // The Core 20 Models
+            { name: "Quantum Sphere", gen: (out, i) => { let u = Math.random() * Math.PI * 2; let v = Math.acos(Math.random() * 2 - 1); let r = 12 + Math.random() * 0.5; out.x = r * Math.sin(v) * Math.cos(u); out.y = r * Math.sin(v) * Math.sin(u); out.z = r * Math.cos(v); out.h = 0.5; }},
+            { name: "DNA Helix", gen: (out, i) => { let t = (i / particleCount) * Math.PI * 20; let strand = i % 2 === 0 ? 1 : -1; let r = 5 + Math.random(); out.x = Math.cos(t + (strand * Math.PI)) * r; out.y = (t / (Math.PI * 20)) * 30 - 15 + (Math.random() - 0.5); out.z = Math.sin(t + (strand * Math.PI)) * r; out.h = strand === 1 ? 0.8 : 0.1; }},
+            { name: "Torus Field", gen: (out, i) => { let u = Math.random() * Math.PI * 2; let v = Math.random() * Math.PI * 2; let R = 10, r = 4 + Math.random(); out.x = (R + r * Math.cos(v)) * Math.cos(u); out.y = (R + r * Math.cos(v)) * Math.sin(u); out.z = r * Math.sin(v); out.h = 0.75; }},
+            { name: "Cyber Cube", gen: (out, i) => { let size = 10; let face = Math.floor(Math.random() * 6); out.x = (Math.random() - 0.5) * size * 2; out.y = (Math.random() - 0.5) * size * 2; out.z = (Math.random() - 0.5) * size * 2; if(face === 0) out.x = size; if(face === 1) out.x = -size; if(face === 2) out.y = size; if(face === 3) out.y = -size; if(face === 4) out.z = size; if(face === 5) out.z = -size; out.h = 0.15; }},
+            { name: "Möbius Strip", gen: (out, i) => { let u = Math.random() * Math.PI * 2; let v = (Math.random() - 0.5) * 6; let R = 10; out.x = (R + v * Math.cos(u/2)) * Math.cos(u); out.y = (R + v * Math.cos(u/2)) * Math.sin(u); out.z = v * Math.sin(u/2); out.h = 0.9; }},
+            { name: "Plasma Wave", gen: (out, i) => { let u = (Math.random() - 0.5) * 30; let v = (Math.random() - 0.5) * 30; out.x = u; out.z = v; out.y = Math.sin(u * 0.5) * 3 + Math.cos(v * 0.5) * 3 + (Math.random()-0.5); out.h = 0.5 + (out.y / 10); }},
+            { name: "Neural Grid", gen: (out, i) => { let step = 4; out.x = Math.round((Math.random() - 0.5) * 24 / step) * step + (Math.random()-0.5)*0.2; out.y = Math.round((Math.random() - 0.5) * 24 / step) * step + (Math.random()-0.5)*0.2; out.z = Math.round((Math.random() - 0.5) * 24 / step) * step + (Math.random()-0.5)*0.2; out.h = Math.random(); }},
+            { name: "Pulsar Star", gen: (out, i) => { let u = Math.random() * Math.PI * 2; let v = Math.acos(Math.random() * 2 - 1); let spike = Math.random() > 0.8 ? (15 + Math.random() * 10) : (4 + Math.random() * 2); out.x = spike * Math.sin(v) * Math.cos(u); out.y = spike * Math.sin(v) * Math.sin(u); out.z = spike * Math.cos(v); out.h = 0.05; }},
+            { name: "Holographic Cylinder", gen: (out, i) => { let u = Math.random() * Math.PI * 2; let r = 10; out.x = r * Math.cos(u); out.z = r * Math.sin(u); out.y = (Math.random() - 0.5) * 25; out.h = 0.45; }},
+            { name: "Fractal Core", gen: (out, i) => { let ring = Math.floor(Math.random() * 4) + 1; let u = Math.random() * Math.PI * 2; let r = ring * 4; out.x = r * Math.cos(u); out.y = r * Math.sin(u) * (ring % 2 === 0 ? 1 : 0); out.z = r * Math.sin(u) * (ring % 2 === 0 ? 0 : 1); out.h = (ring * 0.25) % 1.0; }},
+            { name: "Tesseract 4D", gen: (out, i) => { let scale = (Math.random() > 0.5 ? 12 : 6); let edge = Math.floor(Math.random() * 3); out.x = (Math.random() - 0.5) * scale * 2; out.y = (Math.random() - 0.5) * scale * 2; out.z = (Math.random() - 0.5) * scale * 2; if(edge === 0) out.x = Math.sign(out.x) * scale; if(edge === 1) out.y = Math.sign(out.y) * scale; if(edge === 2) out.z = Math.sign(out.z) * scale; out.h = scale === 12 ? 0.55 : 0.85; }},
+            { name: "Lorenz Attractor", gen: (out, i) => { let t = (i / particleCount) * 40; let x = Math.sin(t * 0.5) * 10; let y = Math.cos(t * 0.3) * 10; let z = Math.sin(t * 0.2) * 15; out.x = x + (Math.random() - 0.5) * 1.5; out.y = (z - 15); out.z = y + (Math.random() - 0.5) * 1.5; out.h = 0.95; }},
+            { name: "Trefoil Knot", gen: (out, i) => { let t = (i / particleCount) * Math.PI * 2; let r = 8 + 3 * Math.cos(3 * t); out.x = r * Math.cos(2 * t) + (Math.random() - 0.5); out.y = 4 * Math.sin(3 * t) + (Math.random() - 0.5); out.z = r * Math.sin(2 * t) + (Math.random() - 0.5); out.h = 0.6; }},
+            { name: "Klein Bottle", gen: (out, i) => { let u = Math.random() * Math.PI; let v = Math.random() * Math.PI * 2; let r = 4 * (1 - Math.cos(u) / 2); out.x = (6 * Math.cos(u) * (1 + Math.sin(u)) + r * Math.cos(u) * Math.cos(v)); out.y = (16 * Math.sin(u) + r * Math.sin(v)) * 0.7 - 5; out.z = r * Math.sin(u) * Math.cos(v); out.h = 0.18; }},
+            { name: "Super-Toroid", gen: (out, i) => { let u = Math.random() * Math.PI * 2; let v = Math.random() * Math.PI * 2; let cosU = Math.sign(Math.cos(u)) * Math.pow(Math.abs(Math.cos(u)), 0.3); let sinU = Math.sign(Math.sin(u)) * Math.pow(Math.abs(Math.sin(u)), 0.3); let cosV = Math.sign(Math.cos(v)) * Math.pow(Math.abs(Math.cos(v)), 0.3); let sinV = Math.sign(Math.sin(v)) * Math.pow(Math.abs(Math.sin(v)), 0.3); let R = 10, r = 3; out.x = (R + r * cosV) * cosU; out.y = r * sinV * 2; out.z = (R + r * cosV) * sinU; out.h = 0.35; }},
+            { name: "Vortex Blackhole", gen: (out, i) => { let rad = Math.pow(Math.random(), 2) * 16 + 2; let theta = Math.random() * Math.PI * 2; out.x = rad * Math.cos(theta); out.z = rad * Math.sin(theta); out.y = -Math.pow(16 / rad, 0.8) + (Math.random() - 0.5); out.h = (rad / 18) * 0.8; }},
+            { name: "Dodecahedral Cage", gen: (out, i) => { let u = Math.random() * Math.PI * 2; let v = Math.acos(Math.random() * 2 - 1); let r = 12 * (1 + 0.1 * Math.cos(5 * u) * Math.sin(5 * v)); out.x = r * Math.sin(v) * Math.cos(u); out.y = r * Math.sin(v) * Math.sin(u); out.z = r * Math.cos(v); out.h = 0.8; }},
+            { name: "Lissajous 3D Knot", gen: (out, i) => { let t = (i / particleCount) * Math.PI * 2; out.x = 12 * Math.sin(3 * t) + (Math.random() - 0.5); out.y = 12 * Math.cos(4 * t) + (Math.random() - 0.5); out.z = 12 * Math.sin(5 * t) + (Math.random() - 0.5); out.h = 0.08; }},
+            { name: "Calabi-Yau Core", gen: (out, i) => { let z1 = Math.random() * Math.PI * 2; let z2 = Math.random() * Math.PI * 2; let r = 10; out.x = r * Math.cos(z1) * (1 + 0.3 * Math.sin(5 * z2)); out.y = r * Math.sin(z1) * (1 + 0.3 * Math.cos(5 * z2)); out.z = r * Math.sin(z2) * (1 + 0.3 * Math.sin(3 * z1)); out.h = 0.5; }},
+            { name: "Quantum Supernova", gen: (out, i) => { let theta = Math.random() * Math.PI * 2; let phi = Math.acos(Math.random() * 2 - 1); let speed = Math.pow(Math.random(), 3) * 22; out.x = speed * Math.sin(phi) * Math.cos(theta); out.y = speed * Math.sin(phi) * Math.sin(theta); out.z = speed * Math.cos(phi); out.h = Math.random(); }}
         ];
+
+        // Generator Loop to add 100 Procedural Math Variations (Models 21 - 120)
+        for (let k = 1; k <= 100; k++) {
+            let type = k % 4;
+            constructs.push({
+                name: `Ritik Matrix v${String(k).padStart(3, '0')}`,
+                gen: (out, i) => {
+                    let u = Math.random() * Math.PI * 2;
+                    let v = Math.random() * Math.PI;
+                    let r, x, y, z;
+
+                    if (type === 0) { 
+                        let m = (k % 6) + 1;
+                        let n = (k % 4) + 2;
+                        r = 8 + 5 * Math.sin(m * u) * Math.cos(n * v);
+                        x = r * Math.sin(v) * Math.cos(u);
+                        y = r * Math.sin(v) * Math.sin(u);
+                        z = r * Math.cos(v);
+                    } else if (type === 1) { 
+                        let R = 8 + (k % 3);
+                        let freq = (k % 5) + 2;
+                        r = 3 + 2 * Math.cos(freq * u);
+                        x = (R + r * Math.cos(v)) * Math.cos(u);
+                        y = (R + r * Math.cos(v)) * Math.sin(u);
+                        z = r * Math.sin(v) + 2 * Math.cos(freq * u);
+                    } else if (type === 2) { 
+                        let h = (Math.random() - 0.5) * 20;
+                        let freq = (k % 7) + 1;
+                        r = 8 + 3 * Math.sin(freq * h * 0.5);
+                        x = r * Math.cos(u);
+                        z = r * Math.sin(u);
+                        y = h;
+                    } else { 
+                        let spikes = (k % 8) + 3;
+                        v = Math.acos(Math.random() * 2 - 1);
+                        let bump = Math.abs(Math.sin(spikes * u) * Math.sin(spikes * v));
+                        r = 4 + 10 * bump;
+                        x = r * Math.sin(v) * Math.cos(u);
+                        y = r * Math.sin(v) * Math.sin(u);
+                        z = r * Math.cos(v);
+                    }
+
+                    out.x = x; out.y = y; out.z = z;
+                    out.h = ((k * 13.7) % 360) / 360; 
+                }
+            });
+        }
 
         const tmpCol = new THREE.Color();
         const outData = { x: 0, y: 0, z: 0, h: 0 };
@@ -542,6 +436,7 @@
             const template = constructs[index];
             for(let i=0; i<particleCount; i++) {
                 template.gen(outData, i);
+                
                 targetPositions[i*3] = outData.x;
                 targetPositions[i*3+1] = outData.y;
                 targetPositions[i*3+2] = outData.z;
@@ -553,12 +448,12 @@
             }
         }
 
-        // Build UI List
+        // Build UI List for all 120 Objects
         const listContainer = document.getElementById('model-list');
         constructs.forEach((c, i) => {
             let btn = document.createElement('button');
             btn.className = 'model-btn';
-            btn.innerHTML = `<span>[${String(i+1).padStart(2,'0')}] ${c.name}</span> <span class="tag">MATH</span>`;
+            btn.innerHTML = `<span>[${String(i+1).padStart(3,'0')}] ${c.name}</span> <span class="tag">MATH</span>`;
             btn.onclick = () => { loadConstruct(i); };
             listContainer.appendChild(btn);
         });
@@ -590,14 +485,14 @@
 
             if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
                 const hand = results.multiHandLandmarks[0];
-                const center = hand[9]; // Middle MCP
+                const center = hand[9]; 
 
-                // Deadzone Filter to completely eliminate webcam noise/shivering
+                // Zero-Jitter Deadzone Filter
                 const dX = center.x - prevCenter.x;
                 const dY = center.y - prevCenter.y;
                 const dist = Math.hypot(dX, dY);
 
-                if (dist > 0.0035) { // Absolute deadband limit
+                if (dist > 0.0035) { 
                     prevCenter.x = center.x;
                     prevCenter.y = center.y;
                 }
@@ -650,7 +545,7 @@
 
         function animate() {
             requestAnimationFrame(animate);
-            const dt = Math.min(clock.getDelta(), 0.1); // Dynamic Delta-Time
+            const dt = Math.min(clock.getDelta(), 0.1); 
             const time = clock.getElapsedTime();
 
             // Refresh-Rate Adaptive Exponential Damping
