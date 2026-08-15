@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER_HUD // 120HZ_ZERO_JITTER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan: #00f0ff;
+            --pink: #ff0055;
+            --purple: #8a2be2;
+            --bg-dark: #020204;
+            --panel-bg: rgba(6, 6, 14, 0.65);
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        
+        canvas { display: block; position: absolute; z-index: 1; }
+
+        /* ULTRA-PREMIUM HUD PANELS */
+        .hud-panel {
+            position: absolute;
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-top: 2px solid var(--cyan);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 240, 255, 0.05);
+            padding: 24px;
+            z-index: 10;
+            border-radius: 0 0 8px 8px;
+        }
+
+        #ui-controls { top: 0; left: 30px; width: 280px; }
+
+        h1 {
+            margin: 0 0 16px 0;
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1::before {
+            content: '';
+            display: block;
+            width: 8px; height: 8px;
+            background: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        .sys-text {
+            font-size: 14px;
+            color: #8899aa;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 6px;
+        }
+        .sys-text .highlight { 
+            color: var(--cyan); 
+            font-weight: 700; 
+            letter-spacing: 1.5px;
+        }
+
+        #ui-models {
+            top: 0;
+            right: 30px;
+            width: 320px;
+            max-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 0;
+        }
+
+        .model-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 8px;
+            margin-top: 10px;
+            padding-bottom: 24px;
+        }
+
+        .model-list::-webkit-scrollbar { width: 4px; }
+        .model-list::-webkit-scrollbar-track { background: transparent; }
+        .model-list::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 4px; }
+
+        .model-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .model-btn:hover {
+            background: rgba(0, 240, 255, 0.05);
+            border-left: 2px solid var(--cyan);
+            color: #fff;
+            padding-left: 18px;
+        }
+
+        .model-btn.active {
+            background: linear-gradient(90deg, rgba(255, 0, 85, 0.15) 0%, transparent 100%);
+            border: 1px solid rgba(255, 0, 85, 0.2);
+            border-left: 3px solid var(--pink);
+            color: #fff;
+            text-shadow: 0 0 8px rgba(255, 0, 85, 0.6);
+            padding-left: 18px;
+        }
+
+        .tag {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: rgba(0, 240, 255, 0.15); 
+            color: var(--cyan);
+        }
+        .active .tag { background: var(--cyan); color: #000; box-shadow: 0 0 10px var(--cyan); }
+
+        /* VIDEO FEED */
+        #video-container {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            width: 220px;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            z-index: 10;
+            background: #000;
+        }
+        .input_video {
+            width: 100%;
+            display: block;
+            transform: scaleX(-1);
+            filter: contrast(1.2) grayscale(0.2) opacity(0.8);
+        }
+        .cam-label {
+            position: absolute;
+            bottom: 8px; left: 10px;
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: rgba(0,0,0,0.7);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* LOADING SCREEN */
+        #boot-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            transition: opacity 0.5s ease;
+        }
+        .boot-text {
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 8px;
+            animation: pulse 1.5s infinite alternate;
+        }
+        @keyframes pulse { 0% { opacity: 0.5; text-shadow: none; } 100% { opacity: 1; text-shadow: 0 0 15px var(--cyan); } }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <div id="boot-screen">
+        <div class="boot-text">INITIALIZING OPTICS</div>
+    </div>
+
+    <!-- UI Panels -->
+    <div id="ui-controls" class="hud-panel">
+        <h1>ENGINE METRICS</h1>
+        <div class="sys-text"><span>Kinetic Pan</span> <span class="highlight">1 HAND ORBIT</span></div>
+        <div class="sys-text"><span>Kinetic Scale</span> <span class="highlight">1 HAND PINCH</span></div>
+        <div class="sys-text" style="color: rgba(255,255,255,0.3); margin-top: 15px; font-size: 11px; border:none;">
+            PARTICLE COUNT: 15,000<br>REFRESH RATE: DYNAMIC ADAPTIVE<br>JITTER FILTER: ACTIVE (0-SHAKE)
+        </div>
+    </div>
+
+    <div id="ui-models" class="hud-panel">
+        <h1>DATABANKS [20]</h1>
+        <div class="sys-text" style="color: var(--pink); font-size: 13px;">NATIVE CONSTRUCTS:</div>
+        <div id="model-list" class="model-list">
+            <!-- Buttons dynamically generated -->
+        </div>
+    </div>
+
+    <div id="video-container">
+        <video class="input_video" autoplay playsinline></video>
+        <div class="cam-label">LIVE FEED</div>
+    </div>
+
+    <script>
+        // --- 1. OVERCLOCKED THREE.JS ENGINE ---
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x020204, 0.015);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 40;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.body.appendChild(renderer.domElement);
+
+        const particleCount = 15000;
+        const geometry = new THREE.BufferGeometry();
+        
+        const currentPositions = new Float32Array(particleCount * 3);
+        const targetPositions = new Float32Array(particleCount * 3);
+        const currentColors = new Float32Array(particleCount * 3);
+        const targetColors = new Float32Array(particleCount * 3);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 64; canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        gradient.addColorStop(0.2, 'rgba(0, 240, 255, 0.8)');
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 64, 64);
+        const texture = new THREE.CanvasTexture(canvas);
+
+        const material = new THREE.PointsMaterial({
+            size: 0.8,
+            vertexColors: true,
+            map: texture,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            transparent: true
+        });
+
+        const particles = new THREE.Points(geometry, material);
+        const particleGroup = new THREE.Group();
+        particleGroup.add(particles);
+        scene.add(particleGroup);
+
+        // --- 2. 20 NATIVE MATHEMATICAL CONSTRUCTS ---
+        const constructs = [
+            {
+                name: "Quantum Sphere",
+                gen: (out, i) => {
+                    let u = Math.random() * Math.PI * 2;
+                    let v = Math.acos(Math.random() * 2 - 1);
+                    let r = 12 + Math.random() * 0.5;
+                    out.x = r * Math.sin(v) * Math.cos(u);
+                    out.y = r * Math.sin(v) * Math.sin(u);
+                    out.z = r * Math.cos(v);
+                    out.h = 0.5;
+                }
+            },
+            {
+                name: "DNA Helix",
+                gen: (out, i) => {
+                    let t = (i / particleCount) * Math.PI * 20;
+                    let strand = i % 2 === 0 ? 1 : -1;
+                    let r = 5 + Math.random();
+                    out.x = Math.cos(t + (strand * Math.PI)) * r;
+                    out.y = (t / (Math.PI * 20)) * 30 - 15 + (Math.random() - 0.5);
+                    out.z = Math.sin(t + (strand * Math.PI)) * r;
+                    out.h = strand === 1 ? 0.8 : 0.1;
+                }
+            },
+            {
+                name: "Torus Field",
+                gen: (out, i) => {
+                    let u = Math.random() * Math.PI * 2;
+                    let v = Math.random() * Math.PI * 2;
+                    let R = 10, r = 4 + Math.random();
+                    out.x = (R + r * Math.cos(v)) * Math.cos(u);
+                    out.y = (R + r * Math.cos(v)) * Math.sin(u);
+                    out.z = r * Math.sin(v);
+                    out.h = 0.75;
+                }
+            },
+            {
+                name: "Cyber Cube",
+                gen: (out, i) => {
+                    let size = 10;
+                    let face = Math.floor(Math.random() * 6);
+                    out.x = (Math.random() - 0.5) * size * 2;
+                    out.y = (Math.random() - 0.5) * size * 2;
+                    out.z = (Math.random() - 0.5) * size * 2;
+                    if(face === 0) out.x = size; if(face === 1) out.x = -size;
+                    if(face === 2) out.y = size; if(face === 3) out.y = -size;
+                    if(face === 4) out.z = size; if(face === 5) out.z = -size;
+                    out.h = 0.15;
+                }
+            },
+            {
+                name: "Möbius Strip",
+                gen: (out, i) => {
+                    let u = Math.random() * Math.PI * 2;
+                    let v = (Math.random() - 0.5) * 6;
+                    let R = 10;
+                    out.x = (R + v * Math.cos(u/2)) * Math.cos(u);
+                    out.y = (R + v * Math.cos(u/2)) * Math.sin(u);
+                    out.z = v * Math.sin(u/2);
+                    out.h = 0.9;
+                }
+            },
+            {
+                name: "Plasma Wave",
+                gen: (out, i) => {
+                    let u = (Math.random() - 0.5) * 30;
+                    let v = (Math.random() - 0.5) * 30;
+                    out.x = u;
+                    out.z = v;
+                    out.y = Math.sin(u * 0.5) * 3 + Math.cos(v * 0.5) * 3 + (Math.random()-0.5);
+                    out.h = 0.5 + (out.y / 10);
+                }
+            },
+            {
+                name: "Neural Grid",
+                gen: (out, i) => {
+                    let step = 4;
+                    out.x = Math.round((Math.random() - 0.5) * 24 / step) * step + (Math.random()-0.5)*0.2;
+                    out.y = Math.round((Math.random() - 0.5) * 24 / step) * step + (Math.random()-0.5)*0.2;
+                    out.z = Math.round((Math.random() - 0.5) * 24 / step) * step + (Math.random()-0.5)*0.2;
+                    out.h = Math.random();
+                }
+            },
+            {
+                name: "Pulsar Star",
+                gen: (out, i) => {
+                    let u = Math.random() * Math.PI * 2;
+                    let v = Math.acos(Math.random() * 2 - 1);
+                    let spike = Math.random() > 0.8 ? (15 + Math.random() * 10) : (4 + Math.random() * 2);
+                    out.x = spike * Math.sin(v) * Math.cos(u);
+                    out.y = spike * Math.sin(v) * Math.sin(u);
+                    out.z = spike * Math.cos(v);
+                    out.h = 0.05;
+                }
+            },
+            {
+                name: "Holographic Cylinder",
+                gen: (out, i) => {
+                    let u = Math.random() * Math.PI * 2;
+                    let r = 10;
+                    out.x = r * Math.cos(u);
+                    out.z = r * Math.sin(u);
+                    out.y = (Math.random() - 0.5) * 25;
+                    out.h = 0.45;
+                }
+            },
+            {
+                name: "Fractal Core",
+                gen: (out, i) => {
+                    let ring = Math.floor(Math.random() * 4) + 1;
+                    let u = Math.random() * Math.PI * 2;
+                    let r = ring * 4;
+                    out.x = r * Math.cos(u);
+                    out.y = r * Math.sin(u) * (ring % 2 === 0 ? 1 : 0);
+                    out.z = r * Math.sin(u) * (ring % 2 === 0 ? 0 : 1);
+                    out.h = (ring * 0.25) % 1.0;
+                }
+            },
+            // --- 10 NEW CONSTRUCTS ---
+            {
+                name: "Tesseract 4D",
+                gen: (out, i) => {
+                    let scale = (Math.random() > 0.5 ? 12 : 6);
+                    let edge = Math.floor(Math.random() * 3);
+                    out.x = (Math.random() - 0.5) * scale * 2;
+                    out.y = (Math.random() - 0.5) * scale * 2;
+                    out.z = (Math.random() - 0.5) * scale * 2;
+                    if(edge === 0) out.x = Math.sign(out.x) * scale;
+                    if(edge === 1) out.y = Math.sign(out.y) * scale;
+                    if(edge === 2) out.z = Math.sign(out.z) * scale;
+                    out.h = scale === 12 ? 0.55 : 0.85;
+                }
+            },
+            {
+                name: "Lorenz Attractor",
+                gen: (out, i) => {
+                    let t = (i / particleCount) * 40;
+                    let a = 10, b = 28, c = 8/3;
+                    let x = Math.sin(t * 0.5) * 10;
+                    let y = Math.cos(t * 0.3) * 10;
+                    let z = Math.sin(t * 0.2) * 15;
+                    out.x = x + (Math.random() - 0.5) * 1.5;
+                    out.y = (z - 15);
+                    out.z = y + (Math.random() - 0.5) * 1.5;
+                    out.h = 0.95;
+                }
+            },
+            {
+                name: "Trefoil Knot",
+                gen: (out, i) => {
+                    let t = (i / particleCount) * Math.PI * 2;
+                    let r = 8 + 3 * Math.cos(3 * t);
+                    out.x = r * Math.cos(2 * t) + (Math.random() - 0.5);
+                    out.y = 4 * Math.sin(3 * t) + (Math.random() - 0.5);
+                    out.z = r * Math.sin(2 * t) + (Math.random() - 0.5);
+                    out.h = 0.6;
+                }
+            },
+            {
+                name: "Klein Bottle",
+                gen: (out, i) => {
+                    let u = Math.random() * Math.PI;
+                    let v = Math.random() * Math.PI * 2;
+                    let r = 4 * (1 - Math.cos(u) / 2);
+                    out.x = (6 * Math.cos(u) * (1 + Math.sin(u)) + r * Math.cos(u) * Math.cos(v));
+                    out.y = (16 * Math.sin(u) + r * Math.sin(v)) * 0.7 - 5;
+                    out.z = r * Math.sin(u) * Math.cos(v);
+                    out.h = 0.18;
+                }
+            },
+            {
+                name: "Super-Toroid",
+                gen: (out, i) => {
+                    let u = Math.random() * Math.PI * 2;
+                    let v = Math.random() * Math.PI * 2;
+                    let n1 = 0.3, n2 = 0.3;
+                    let cosU = Math.sign(Math.cos(u)) * Math.pow(Math.abs(Math.cos(u)), n1);
+                    let sinU = Math.sign(Math.sin(u)) * Math.pow(Math.abs(Math.sin(u)), n1);
+                    let cosV = Math.sign(Math.cos(v)) * Math.pow(Math.abs(Math.cos(v)), n2);
+                    let sinV = Math.sign(Math.sin(v)) * Math.pow(Math.abs(Math.sin(v)), n2);
+                    let R = 10, r = 3;
+                    out.x = (R + r * cosV) * cosU;
+                    out.y = r * sinV * 2;
+                    out.z = (R + r * cosV) * sinU;
+                    out.h = 0.35;
+                }
+            },
+            {
+                name: "Vortex Blackhole",
+                gen: (out, i) => {
+                    let rad = Math.pow(Math.random(), 2) * 16 + 2;
+                    let theta = Math.random() * Math.PI * 2;
+                    out.x = rad * Math.cos(theta);
+                    out.z = rad * Math.sin(theta);
+                    out.y = -Math.pow(16 / rad, 0.8) + (Math.random() - 0.5);
+                    out.h = (rad / 18) * 0.8;
+                }
+            },
+            {
+                name: "Dodecahedral Cage",
+                gen: (out, i) => {
+                    let u = Math.random() * Math.PI * 2;
+                    let v = Math.acos(Math.random() * 2 - 1);
+                    let phi = 1.61803398875;
+                    let r = 12 * (1 + 0.1 * Math.cos(5 * u) * Math.sin(5 * v));
+                    out.x = r * Math.sin(v) * Math.cos(u);
+                    out.y = r * Math.sin(v) * Math.sin(u);
+                    out.z = r * Math.cos(v);
+                    out.h = 0.8;
+                }
+            },
+            {
+                name: "Lissajous 3D Knot",
+                gen: (out, i) => {
+                    let t = (i / particleCount) * Math.PI * 2;
+                    out.x = 12 * Math.sin(3 * t) + (Math.random() - 0.5);
+                    out.y = 12 * Math.cos(4 * t) + (Math.random() - 0.5);
+                    out.z = 12 * Math.sin(5 * t) + (Math.random() - 0.5);
+                    out.h = 0.08;
+                }
+            },
+            {
+                name: "Calabi-Yau Core",
+                gen: (out, i) => {
+                    let z1 = Math.random() * Math.PI * 2;
+                    let z2 = Math.random() * Math.PI * 2;
+                    let r = 10;
+                    out.x = r * Math.cos(z1) * (1 + 0.3 * Math.sin(5 * z2));
+                    out.y = r * Math.sin(z1) * (1 + 0.3 * Math.cos(5 * z2));
+                    out.z = r * Math.sin(z2) * (1 + 0.3 * Math.sin(3 * z1));
+                    out.h = 0.5;
+                }
+            },
+            {
+                name: "Quantum Supernova",
+                gen: (out, i) => {
+                    let theta = Math.random() * Math.PI * 2;
+                    let phi = Math.acos(Math.random() * 2 - 1);
+                    let speed = Math.pow(Math.random(), 3) * 22;
+                    out.x = speed * Math.sin(phi) * Math.cos(theta);
+                    out.y = speed * Math.sin(phi) * Math.sin(theta);
+                    out.z = speed * Math.cos(phi);
+                    out.h = Math.random();
+                }
+            }
+        ];
+
+        const tmpCol = new THREE.Color();
+        const outData = { x: 0, y: 0, z: 0, h: 0 };
+
+        function loadConstruct(index) {
+            document.querySelectorAll('.model-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+
+            const template = constructs[index];
+            for(let i=0; i<particleCount; i++) {
+                template.gen(outData, i);
+                targetPositions[i*3] = outData.x;
+                targetPositions[i*3+1] = outData.y;
+                targetPositions[i*3+2] = outData.z;
+                
+                tmpCol.setHSL(outData.h, 0.9, 0.6);
+                targetColors[i*3] = tmpCol.r;
+                targetColors[i*3+1] = tmpCol.g;
+                targetColors[i*3+2] = tmpCol.b;
+            }
+        }
+
+        // Build UI List
+        const listContainer = document.getElementById('model-list');
+        constructs.forEach((c, i) => {
+            let btn = document.createElement('button');
+            btn.className = 'model-btn';
+            btn.innerHTML = `<span>[${String(i+1).padStart(2,'0')}] ${c.name}</span> <span class="tag">MATH</span>`;
+            btn.onclick = () => { loadConstruct(i); };
+            listContainer.appendChild(btn);
+        });
+
+        // Initialize First Construct
+        loadConstruct(0);
+        for(let i=0; i<particleCount*3; i++) {
+            currentPositions[i] = targetPositions[i];
+            currentColors[i] = targetColors[i];
+        }
+        geometry.setAttribute('position', new THREE.BufferAttribute(currentPositions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(currentColors, 3));
+
+
+        // --- 3. ZERO-JITTER DEADBAND TRACKING ENGINE ---
+        let rawRotationX = 0, rawRotationY = 0, rawPinch = 0;
+        let smoothRotX = 0, smoothRotY = 0, smoothPinch = 0;
+        let prevCenter = { x: 0.5, y: 0.5 };
+        let prevPinch = 0;
+
+        const videoElement = document.querySelector('.input_video');
+
+        function onResults(results) {
+            const bootScreen = document.getElementById('boot-screen');
+            if (bootScreen && bootScreen.style.opacity !== '0') {
+                bootScreen.style.opacity = '0';
+                setTimeout(() => { bootScreen.style.display = 'none'; }, 500);
+            }
+
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                const hand = results.multiHandLandmarks[0];
+                const center = hand[9]; // Middle MCP
+
+                // Deadzone Filter to completely eliminate webcam noise/shivering
+                const dX = center.x - prevCenter.x;
+                const dY = center.y - prevCenter.y;
+                const dist = Math.hypot(dX, dY);
+
+                if (dist > 0.0035) { // Absolute deadband limit
+                    prevCenter.x = center.x;
+                    prevCenter.y = center.y;
+                }
+
+                rawRotationY = -(prevCenter.x - 0.5) * Math.PI * 3.5;
+                rawRotationX = (prevCenter.y - 0.5) * Math.PI * 3.5;
+
+                // Pinch Tracking with Deadband Filter
+                const thumbTip = hand[4];
+                const indexTip = hand[8];
+                const pinchDist = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
+
+                if (Math.abs(pinchDist - prevPinch) > 0.004) {
+                    prevPinch = pinchDist;
+                }
+                rawPinch = prevPinch;
+
+            } else {
+                rawPinch *= 0.9;
+                rawRotationX *= 0.95; 
+                rawRotationY *= 0.95;
+            }
+        }
+
+        const hands = new Hands({locateFile: (file) => {
+            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+        }});
+        
+        hands.setOptions({
+            maxNumHands: 1, 
+            modelComplexity: 0,
+            minDetectionConfidence: 0.75, 
+            minTrackingConfidence: 0.75
+        });
+        hands.onResults(onResults);
+
+        const cameraMedia = new Camera(videoElement, {
+            onFrame: async () => { await hands.send({image: videoElement}); },
+            width: 320, height: 240
+        });
+        cameraMedia.start();
+
+
+        // --- 4. FRAME-RATE INDEPENDENT (ADAPTIVE DELTA TIME) RENDER LOOP ---
+        const clock = new THREE.Clock();
+
+        function damp(current, target, lambda, dt) {
+            return THREE.MathUtils.lerp(current, target, 1 - Math.exp(-lambda * dt));
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.1); // Dynamic Delta-Time
+            const time = clock.getElapsedTime();
+
+            // Refresh-Rate Adaptive Exponential Damping
+            smoothRotX = damp(smoothRotX, rawRotationX, 10.0, dt);
+            smoothRotY = damp(smoothRotY, rawRotationY, 10.0, dt);
+            smoothPinch = damp(smoothPinch, rawPinch, 12.0, dt);
+
+            particleGroup.rotation.x = smoothRotX;
+            particleGroup.rotation.y = smoothRotY + (time * 0.15);
+
+            // Scale Overdrive
+            const targetScale = 1.0 + (smoothPinch * 12);
+            particleGroup.scale.set(targetScale, targetScale, targetScale);
+
+            const posAttr = geometry.attributes.position.array;
+            const colAttr = geometry.attributes.color.array;
+            const glowIntensity = smoothPinch * 6;
+
+            const posDampRate = 1 - Math.exp(-12.0 * dt);
+            const colDampRate = 1 - Math.exp(-14.0 * dt);
+
+            for (let i = 0; i < particleCount * 3; i++) {
+                // Adaptive Smooth Morphing
+                posAttr[i] += (targetPositions[i] - posAttr[i]) * posDampRate;
+                
+                const baseCol = targetColors[i];
+                const boosted = Math.min(1.0, baseCol + glowIntensity);
+                colAttr[i] += (boosted - colAttr[i]) * colDampRate;
+            }
+
+            geometry.attributes.position.needsUpdate = true;
+            geometry.attributes.color.needsUpdate = true;
+
+            material.size = 0.8 + Math.sin(time * 8) * 0.2;
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
